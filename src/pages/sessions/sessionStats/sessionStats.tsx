@@ -3,8 +3,10 @@ import { useParams } from 'react-router-dom';
 import { useState, useEffect } from 'react';
 import { getSessionStats } from '../../../api/sessions';
 import type { SessionStatsResponse } from '../../../models/climbing_models';
-import { Bar, BarChart, ResponsiveContainer, Tooltip, XAxis, YAxis } from 'recharts';
-import type { SendsByGrade } from '../../../models/user_models';
+import { 
+    Bar, BarChart, ResponsiveContainer, Tooltip, XAxis, YAxis, Radar, RadarChart, PolarGrid, PolarAngleAxis, PolarRadiusAxis
+} from 'recharts';
+import type { ClimbsByGrade } from '../../../models/user_models';
 
 export default function SessionStatsCard() {
     const { id } = useParams<{ id: string }>();
@@ -38,8 +40,17 @@ export default function SessionStatsCard() {
     const highestClimbCount = () => {
         if (!sessionStats) return 0;
 
-        return sessionStats.sends_by_grade.reduce((max: number, current: SendsByGrade) => Math.max(max, current.sends), 0);
+        return sessionStats.climbs_by_grade.reduce((max: number, current: ClimbsByGrade) => Math.max(max, current.sends), 0);
     } 
+
+    const data = [
+        { subject: 'Math', A: 120 },
+        { subject: 'Chinese', A: 98 },
+        { subject: 'English', A: 86 },
+        { subject: 'Geography', A: 99 },
+        { subject: 'Physics', A: 85 },
+        { subject: 'History', A: 65 },
+    ];
 
     return (
         <div style={{textAlign: 'center'}}>
@@ -49,10 +60,10 @@ export default function SessionStatsCard() {
             {sessionStats && (
                 <div>
                     <p>Total Climbs: {sessionStats.total_boulders}</p>
-                    <p>Successful Climbs: {sessionStats.highest_grade_sent}</p>
+                    <p>Total Sends: {sessionStats.highest_grade_sent}</p>
 
                     <ResponsiveContainer width={250} height={150} >
-                        <BarChart data={sessionStats.sends_by_grade}>
+                        <BarChart data={sessionStats.climbs_by_grade} style={{ width: '30%', height: '30%', maxWidth: '500px', maxHeight: '80vh', aspectRatio: 1 }}>
                             <XAxis 
                                 dataKey="vgrade" 
                                 tickLine={false} 
@@ -69,6 +80,34 @@ export default function SessionStatsCard() {
                             <Bar dataKey="sends" fill="#6f9f76" barSize={20} />
                             <Tooltip cursor={false} content={<CustomTooltip />} />
                         </BarChart>
+
+                        <BarChart data={sessionStats.climbs_by_grade} style={{ width: '30%', height: '30%', maxWidth: '500px', maxHeight: '80vh', aspectRatio: 1 }}>
+                            <XAxis 
+                                dataKey="vgrade" 
+                                tickLine={false} 
+                                axisLine={false} 
+                                tickFormatter={(grade) => `V${grade}`}
+                                tick={{ fontSize: 12 }} />
+                            <YAxis 
+                                width="auto" 
+                                tickLine={false} 
+                                axisLine={false} 
+                                tick={{ fontSize: 12 }} 
+                                allowDecimals={false} />
+                            <Bar dataKey="falls" fill="#6f9f76" barSize={20} />
+                            <Tooltip cursor={false} content={<CustomTooltip />} />
+                        </BarChart>
+
+                        <RadarChart
+                            style={{ width: '30%', height: '30%', maxWidth: '500px', maxHeight: '80vh', aspectRatio: 1 }}
+                            responsive
+                            data={sessionStats?.x_highest_sends_by_tag}
+                        >
+                            <PolarGrid />
+                            <PolarAngleAxis dataKey="tag" />
+                            <PolarRadiusAxis />
+                            <Radar name="Sends" dataKey="sent_climbs" stroke="#6f9f76" fill="#6f9f76" fillOpacity={0.8} />
+                        </RadarChart>
                     </ResponsiveContainer>
                 </div>
             )}

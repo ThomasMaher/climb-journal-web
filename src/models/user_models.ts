@@ -3,12 +3,13 @@ export type UserStats = {
     highest_grade: number;
     avg_sent_grade: number;
     most_frequented_gym: string;
-    sends_by_grade: SendsByGrade[];
+    sends_by_grade: ClimbsByGrade[];
 };
 
-export type SendsByGrade = {
+export type ClimbsByGrade = {
     vgrade: number;
-    sends: number
+    sends: number;
+    falls: number;
 }
 
 export type UserState = {

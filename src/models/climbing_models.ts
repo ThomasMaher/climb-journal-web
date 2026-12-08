@@ -1,4 +1,4 @@
-import type { SendsByGrade } from './user_models';
+import type { ClimbsByGrade } from './user_models';
 
 export type Session = {
     id: number | undefined;
@@ -48,10 +48,20 @@ export type SessionApiResponse = Session & {
     not_warmup: SessionClimbBoulder[];
 }
 
+export type TagStat = {
+    tag: string;
+    total_climbs: number;
+    sent_climbs: number;
+    send_rate: string;
+    attempts: number;
+    average_percent_complete: string;
+}
+
 export type SessionStatsResponse = {
     total_boulders: number;
     highest_grade_sent: number;
-    sends_by_grade: SendsByGrade[];
+    climbs_by_grade: ClimbsByGrade[];
+    x_highest_sends_by_tag: TagStat[];
 }
 
 export type SessionClimbFormData = {

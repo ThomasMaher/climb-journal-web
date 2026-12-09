@@ -8,7 +8,7 @@ import SessionStatsCard from './sessionStats/sessionStatsCard.tsx';
 import SessionHealthCard from './sessionHealth/sessionHealthCard.tsx';
 import { SESSIONS } from '../home';
 import { useAuth } from '../auth/useAuth';
-import type { Session, SessionClimbBoulder, SessionStatsResponse } from '../../models/climbing_models.ts';
+import type { Session, SessionClimbBoulder, LimitedSessionStatsResponse } from '../../models/climbing_models.ts';
 // import type { ApiFormErrors } from '../../api/utils';
 
 function formatDuration(duration: number) {
@@ -30,7 +30,7 @@ export default function Session() {
   const [session, setSession] = useState<Session | undefined>(undefined);
   const [sessionClimbs, setSessionClimbs] = useState<SessionClimbBoulder[]>([]);
   const [sessionWarmups, setSessionWarmups] = useState<SessionClimbBoulder[]>([]);
-  const [sessionStats, setSessionStats] = useState<SessionStatsResponse | undefined>(undefined);
+  const [sessionStats, setSessionStats] = useState<LimitedSessionStatsResponse | undefined>(undefined);
 
   const [sessionLoading, setSessionLoading] = useState<boolean>(true);
   const [statsLoading, setStatsLoading] = useState<boolean>(true);
@@ -86,7 +86,7 @@ export default function Session() {
       setStatsLoading(true);
 
       try {
-        const response = await getSessionStats(id);
+        const response = await getSessionStats(id, true);
 
         if (!response.ok) {
           setStatsError(response.error ?? 'Unable to load stats');

@@ -50,21 +50,23 @@ export type SessionApiResponse = Session & {
 
 export type TagStat = {
     tag: string;
-    total_climbs: number;
+    average_percent_complete: string;
+    average_number_of_attempts: string;
     sent_climbs: number;
     send_rate: string;
-    attempts: number;
-    average_percent_complete: string;
+    fall_rate: string;
+}
+
+export type LimitedSessionStatsResponse = {
+    total_boulders: number;
+    highest_grade_sent: number;
 }
 
 export type SessionStatsResponse = {
     total_boulders: number;
     highest_grade_sent: number;
     climbs_by_grade: ClimbsByGrade[];
-    x_highest_sends_by_tag: TagStat[];
-    x_highest_send_rate_by_tag: TagStat[];
-    x_highest_fall_rate_by_tag: TagStat[];
-    x_lowest_percent_by_tag: TagStat[];
+    climbs_by_tag: TagStat[];
 }
 
 export type SessionClimbFormData = {

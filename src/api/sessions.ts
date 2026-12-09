@@ -1,6 +1,6 @@
 import { fetchApi } from './utils'
 import type { ApiResponse, GenericActionResponse } from './utils'
-import type { SessionApiResponse, Session, SessionStatsResponse } from '../models/climbing_models';
+import type { SessionApiResponse, Session, SessionStatsResponse, LimitedSessionStatsResponse } from '../models/climbing_models';
 
 function idRequiredResponse<T>(): ApiResponse<T> {
     return {
@@ -45,8 +45,18 @@ export async function createSession(session: {
     })
 }
 
-export async function getSessionStats(session_id: string | undefined) {
+export function getSessionStats(
+    id: string | undefined,
+    limited: true,
+): Promise<ApiResponse<LimitedSessionStatsResponse>>;
+
+export function getSessionStats(
+    id: string | undefined,
+    limited?: false,
+): Promise<ApiResponse<SessionStatsResponse>>;
+
+export async function getSessionStats(session_id: string | undefined, limited: boolean = false) {
     // if (!session_id) { return idRequiredResponse<SessionApiResponse>() }
 
-    return fetchApi<SessionStatsResponse>(`/sessions/${session_id}/session_stats`);
+    return fetchApi<LimitedSessionStatsResponse | SessionStatsResponse>(`/sessions/${session_id}/session_stats${limited ? '?limited=true' : ''}`);
 }

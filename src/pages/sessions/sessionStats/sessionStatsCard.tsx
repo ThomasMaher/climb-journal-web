@@ -1,8 +1,8 @@
-import type { SessionStatsResponse } from '../../../models/climbing_models.ts';
+import type { LimitedSessionStatsResponse } from '../../../models/climbing_models.ts';
 import { Link } from 'react-router-dom';
 
 export default function SessionStatsCard(props: {
-    sessionStats: SessionStatsResponse | undefined, 
+    sessionStats: LimitedSessionStatsResponse | undefined, 
     statsError: string | undefined,
     sessionId: string,
 }) {
@@ -20,18 +20,10 @@ export default function SessionStatsCard(props: {
                                 <th scope="row">Total Boulders</th>
                                 <td>{total_boulders}</td>
                             </tr>
-                            {/* <tr>
-                                <th scope="row">Total Sent</th>
-                                <td>Placeholder</td>
-                            </tr> */}
                             <tr>
                                 <th scope="row">Highest Grade</th>
                                 <td>{highest_grade_sent}</td>
                             </tr>
-                            {/* <tr>
-                                <th scope="row">Highest Grade Sent</th>
-                                <td>Placeholder</td>
-                            </tr> */}
                         </tbody>
                     </table>
                 </div>

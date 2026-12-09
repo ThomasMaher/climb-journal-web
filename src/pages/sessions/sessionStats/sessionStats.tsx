@@ -2,9 +2,9 @@ import { useParams } from 'react-router-dom';
 // import { useAuth } from '../../auth/useAuth';
 import { useState, useEffect } from 'react';
 import { getSessionStats } from '../../../api/sessions';
-import type { SessionStatsResponse } from '../../../models/climbing_models';
+import type { SessionStatsResponse, TagStat } from '../../../models/climbing_models';
 import { 
-    Bar, BarChart, ResponsiveContainer, Tooltip, XAxis, YAxis, Radar, RadarChart, PolarGrid, PolarAngleAxis, PolarRadiusAxis
+    Bar, BarChart, ResponsiveContainer, XAxis, YAxis, Radar, RadarChart, PolarGrid, PolarAngleAxis, PolarRadiusAxis
 } from 'recharts';
 import type { ClimbsByGrade } from '../../../models/user_models';
 
@@ -28,7 +28,7 @@ export default function SessionStatsCard() {
                 } else if (response.data) {
                     setSessionStats(response.data);
                 }
-            } catch (err) {
+            } catch {
                 setError('An unexpected error occurred');
             } finally {
                 setLoading(false);
@@ -41,94 +41,108 @@ export default function SessionStatsCard() {
         if (!sessionStats) return 0;
 
         return sessionStats.climbs_by_grade.reduce((max: number, current: ClimbsByGrade) => Math.max(max, current.sends), 0);
-    } 
+    }
 
-    const data = [
-        { subject: 'Math', A: 120 },
-        { subject: 'Chinese', A: 98 },
-        { subject: 'English', A: 86 },
-        { subject: 'Geography', A: 99 },
-        { subject: 'Physics', A: 85 },
-        { subject: 'History', A: 65 },
-    ];
+    const renderClimbsByGradeChart = (stats: ClimbsByGrade[], yaxisLabel: string, dataKey: string) => {
+        if (!stats || stats.length < 2) return (
+            <p>Not enough data available</p>
+        );
+
+        return (
+            <ResponsiveContainer width="100%" height="100%">
+                <BarChart data={stats}>
+                    <XAxis
+                        dataKey="vgrade"
+                        tickLine={false}
+                        tickFormatter={(grade) => `V${grade}`}
+                        tick={{ fontSize: 12 }} />
+                    <YAxis
+                        width="auto"
+                        tickLine={false}
+                        tick={{ fontSize: 12 }}
+                        allowDecimals={false}
+                        label={{ value: yaxisLabel, angle: -90, position: 'insideLeft' }}
+                        domain={[0, highestClimbCount()]} />
+                    <Bar dataKey={dataKey} fill="#6f9f76" barSize={20} />
+                </BarChart>
+            </ResponsiveContainer>
+        )
+    }
+
+    const renderClimbsByTagChart = (stats: TagStat[], title: string, name: string, dataKey: string) => {
+        if (!stats || stats.length < 3) return (
+            <p>Not enough data available</p>
+        );
+
+        return (
+            <>
+                <div className="session-stats__chart-plot">
+                    <ResponsiveContainer width="100%" height="100%">
+                        <RadarChart data={stats}>
+                            <PolarGrid stroke="#fff" strokeOpacity={0.25} />
+                            <PolarAngleAxis dataKey="tag" />
+                            <PolarRadiusAxis />
+                            <Radar name={name} dataKey={dataKey} stroke="#6f9f76" fill="#6f9f76" fillOpacity={0.8} />
+                        </RadarChart>
+                    </ResponsiveContainer>
+                </div>
+                <p className="session-stats__chart-label">{title}</p>
+            </>
+        )
+    }
 
     return (
-        <div style={{textAlign: 'center'}}>
+        <div className="session-stats">
             <h2>Session Stats</h2>
             {loading && <p>Loading...</p>}
             {error && <p style={{color: 'red'}}>{error}</p>}
             {sessionStats && (
-                <div>
-                    <p>Total Climbs: {sessionStats.total_boulders}</p>
-                    <p>Total Sends: {sessionStats.highest_grade_sent}</p>
+                <div className="session-stats__content">
+                    <div className="session-stats__summary">
+                        <p><span>Total Climbs</span><strong>{sessionStats.total_boulders}</strong></p>
+                        <p><span>Highest Grade Sent</span><strong>V{sessionStats.highest_grade_sent}</strong></p>
+                    </div>
 
-                    <ResponsiveContainer width={250} height={150} >
-                        <BarChart data={sessionStats.climbs_by_grade} style={{ width: '30%', height: '30%', maxWidth: '500px', maxHeight: '80vh', aspectRatio: 1 }}>
-                            <XAxis 
-                                dataKey="vgrade" 
-                                tickLine={false} 
-                                axisLine={false} 
-                                tickFormatter={(grade) => `V${grade}`}
-                                tick={{ fontSize: 12 }} />
-                            <YAxis 
-                                width="auto" 
-                                tickLine={false} 
-                                axisLine={false} 
-                                tick={{ fontSize: 12 }} 
-                                allowDecimals={false} 
-                                domain={[0, highestClimbCount()]} />
-                            <Bar dataKey="sends" fill="#6f9f76" barSize={20} />
-                            <Tooltip cursor={false} content={<CustomTooltip />} />
-                        </BarChart>
+                    <section className="session-stats__section">
+                        <h3>Climbs by Grade</h3>
+                        <div className="session-stats__charts">
+                            <div className="session-stats__chart">
+                                {renderClimbsByGradeChart(sessionStats.climbs_by_grade, 'Sends', 'sends')}
+                            </div>
 
-                        <BarChart data={sessionStats.climbs_by_grade} style={{ width: '30%', height: '30%', maxWidth: '500px', maxHeight: '80vh', aspectRatio: 1 }}>
-                            <XAxis 
-                                dataKey="vgrade" 
-                                tickLine={false} 
-                                axisLine={false} 
-                                tickFormatter={(grade) => `V${grade}`}
-                                tick={{ fontSize: 12 }} />
-                            <YAxis 
-                                width="auto" 
-                                tickLine={false} 
-                                axisLine={false} 
-                                tick={{ fontSize: 12 }} 
-                                allowDecimals={false} />
-                            <Bar dataKey="falls" fill="#6f9f76" barSize={20} />
-                            <Tooltip cursor={false} content={<CustomTooltip />} />
-                        </BarChart>
+                            <div className="session-stats__chart">
+                                {renderClimbsByGradeChart(sessionStats.climbs_by_grade, 'Falls', 'falls')}
+                            </div>
+                        </div>
+                    </section>
 
-                        <RadarChart
-                            style={{ width: '30%', height: '30%', maxWidth: '500px', maxHeight: '80vh', aspectRatio: 1 }}
-                            responsive
-                            data={sessionStats?.x_highest_sends_by_tag}
-                        >
-                            <PolarGrid />
-                            <PolarAngleAxis dataKey="tag" />
-                            <PolarRadiusAxis />
-                            <Radar name="Sends" dataKey="sent_climbs" stroke="#6f9f76" fill="#6f9f76" fillOpacity={0.8} />
-                        </RadarChart>
-                    </ResponsiveContainer>
+                    <section className="session-stats__section">
+                        <h3>Sends by Tag</h3>
+                        <div className="session-stats__charts">
+                            <div className="session-stats__chart session-stats__chart--labeled">
+                                {renderClimbsByTagChart(sessionStats.x_highest_sends_by_tag, 'Send Count', 'Sends', 'sent_climbs')}
+                            </div>
+
+                            <div className="session-stats__chart session-stats__chart--labeled">
+                                {renderClimbsByTagChart(sessionStats.x_highest_send_rate_by_tag, 'Send Rate', 'Send Rate', 'send_rate')}
+                            </div>
+                        </div>
+                    </section>
+
+                    <section className="session-stats__section">
+                        <h3>Falls by Tag</h3>
+                        <div className="session-stats__charts">
+                            <div className="session-stats__chart session-stats__chart--labeled">
+                                {renderClimbsByTagChart(sessionStats.x_highest_fall_rate_by_tag, 'Number of Attempts', 'Attempts', 'attempts')}
+                            </div>
+
+                            <div className="session-stats__chart session-stats__chart--labeled">
+                                {renderClimbsByTagChart(sessionStats.x_lowest_percent_by_tag, '% Progress Toward Send', 'Lowest %', 'average_percent_complete')}
+                            </div>
+                        </div>
+                    </section>
                 </div>
             )}
         </div>
     )
-}
-
-
-function CustomTooltip({ active, payload }: {active?: boolean, payload?: any}) {
-    if (!active || !payload?.length) return null;
-
-    return (
-        <div
-        style={{
-            background: "white",
-            border: "1px solid #ccc",
-            borderRadius: 8,
-            padding: "6px 10px",
-        }}
-        >
-        {payload[0].value}
-        </div>
-    );
 }

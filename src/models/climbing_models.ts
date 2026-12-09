@@ -62,6 +62,9 @@ export type SessionStatsResponse = {
     highest_grade_sent: number;
     climbs_by_grade: ClimbsByGrade[];
     x_highest_sends_by_tag: TagStat[];
+    x_highest_send_rate_by_tag: TagStat[];
+    x_highest_fall_rate_by_tag: TagStat[];
+    x_lowest_percent_by_tag: TagStat[];
 }
 
 export type SessionClimbFormData = {

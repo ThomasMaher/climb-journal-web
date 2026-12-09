@@ -8,13 +8,45 @@ import {
 
 import type { ClimbsByGrade } from '../../../models/user_models';
 import type { SessionStatsResponse, TagStat } from '../../../models/climbing_models';
+import type { Order } from './stats_helpers';
+
+type TagNumber = {
+    sent_climbs: number;
+    send_rate: number;
+    average_number_of_attempts: number;
+    fall_rate: number;
+}
+
+type StatOrder = {
+    sent_climbs: Order;
+    send_rate: Order;
+    average_number_of_attempts: Order;
+    fall_rate: Order;
+}
 
 export default function SessionStatsCard() {
     const { id } = useParams<{ id: string }>();
 
     const [sessionStats, setSessionStats] = useState<SessionStatsResponse | undefined>(undefined);
+    const [tagNumbers, setTagNumbers] = useState<TagNumber>(
+        {
+            sent_climbs: 5,
+            send_rate: 5,
+            average_number_of_attempts: 5,
+            fall_rate: 5
+        }
+    )
+    const [tagOrders, setTagOrders] = useState<StatOrder>(
+        {
+            sent_climbs: 'highest',
+            send_rate: 'highest',
+            average_number_of_attempts: 'highest',
+            fall_rate: 'highest'
+        }
+    )
     const [error, setError] = useState<string | undefined>(undefined);
     const [loading, setLoading] = useState<boolean>(false);
+    const [totalTagNumber, setTotalTagNumber] = useState<number>(0);
 
     useEffect(() => {
         async function fetchSessionStats() {
@@ -27,6 +59,7 @@ export default function SessionStatsCard() {
                     setError(response.error ?? 'Unable to load stats');
                 } else if (response.data) {
                     setSessionStats(response.data);
+                    setTotalTagNumber(response.data.climbs_by_tag.length);
                 }
             } catch {
                 setError('An unexpected error occurred');
@@ -69,13 +102,36 @@ export default function SessionStatsCard() {
         )
     }
 
-    const renderClimbsByTagChart = (stats: TagStat[], title: string, name: string, dataKey: string) => {
+    const renderClimbsByTagChart = (
+        stats: TagStat[],
+        title: string,
+        name: string,
+        dataKey: keyof TagNumber
+    ) => {
         if (!stats || stats.length < 3) return (
             <p>Not enough data available</p>
         );
 
         return (
             <>
+                <label className="session-stats__chart-control">
+                    <select
+                        value={tagOrders[dataKey]}
+                        onChange={(e) => handleTagOrderChange(dataKey, e.target.value as Order)} >
+                        <option value="highest">Highest</option>
+                        <option value="lowest">Lowest</option>
+                    </select>
+
+                    <select
+                        value={tagNumbers[dataKey]}
+                        onChange={(e) => handleTagNumberChange(dataKey, Number(e.target.value))} >
+                        {Array.from({ length: totalTagNumber-2}, (_, index) => index + 3).map((count) => (
+                            <option key={count} value={count}>{count}</option>
+                        ))}
+                    </select>
+                </label>
+                
+                
                 <div className="session-stats__chart-plot">
                     <ResponsiveContainer width="100%" height="100%">
                         <RadarChart data={stats}>
@@ -86,9 +142,24 @@ export default function SessionStatsCard() {
                         </RadarChart>
                     </ResponsiveContainer>
                 </div>
+    
                 <p className="session-stats__chart-label">{title}</p>
             </>
         )
+    }
+
+    const handleTagOrderChange = (tag: keyof TagNumber, value: Order) => {
+        setTagOrders(prev => ({
+            ...prev,
+            [tag]: value
+        }));
+    }
+
+    const handleTagNumberChange = (tag: keyof TagNumber, value: number) => {
+        setTagNumbers(prev => ({
+            ...prev,
+            [tag]: value
+        }));
     }
 
     return (
@@ -121,21 +192,30 @@ export default function SessionStatsCard() {
                         <div className="session-stats__charts">
                             <div className="session-stats__chart session-stats__chart--labeled">
                                 {renderClimbsByTagChart(
-                                    orderedLimitedStatsByTag(sessionStats.climbs_by_tag.slice(), 5, 'sent_climbs'), 
+                                    orderedLimitedStatsByTag(
+                                        sessionStats.climbs_by_tag.slice(), 
+                                        tagOrders.sent_climbs,
+                                        tagNumbers.sent_climbs, 
+                                        'sent_climbs'
+                                    ), 
                                     'Send Count', 
                                     'Sends', 
-                                    'sent_climbs'
+                                    'sent_climbs',
                                 )}
                             </div>
 
                             <div className="session-stats__chart session-stats__chart--labeled">
                                 {renderClimbsByTagChart(
-                                    orderedLimitedStatsByTag(sessionStats.climbs_by_tag.slice(), 6, 'send_rate'), 
+                                    orderedLimitedStatsByTag(
+                                        sessionStats.climbs_by_tag.slice(), 
+                                        tagOrders.send_rate,
+                                        tagNumbers.send_rate, 
+                                        'send_rate'
+                                    ), 
                                     'Send Rate', 
                                     'Send Rate', 
-                                    'send_rate'
+                                    'send_rate',
                                 )}
-                                {/* {renderClimbsByTagChart(sessionStats.x_highest_send_rate_by_tag, 'Send Rate', 'Send Rate', 'send_rate')} */}
                             </div>
                         </div>
                     </section>
@@ -145,22 +225,30 @@ export default function SessionStatsCard() {
                         <div className="session-stats__charts">
                             <div className="session-stats__chart session-stats__chart--labeled">
                                 {renderClimbsByTagChart(
-                                    orderedLimitedStatsByTag(sessionStats.climbs_by_tag.slice(), 3, 'average_number_of_attempts'), 
+                                    orderedLimitedStatsByTag(
+                                        sessionStats.climbs_by_tag.slice(), 
+                                        tagOrders.average_number_of_attempts,
+                                        tagNumbers.average_number_of_attempts, 
+                                        'average_number_of_attempts'
+                                    ), 
                                     'Avg Number of Attempts', 
                                     'Avg Number of Attempts', 
-                                    'average_number_of_attempts'
+                                    'average_number_of_attempts',
                                 )}
-                                {/* {renderClimbsByTagChart(sessionStats.x_highest_fall_rate_by_tag, 'Number of Attempts', 'Attempts', 'attempts')} */}
                             </div>
 
                             <div className="session-stats__chart session-stats__chart--labeled">
                                 {renderClimbsByTagChart(
-                                    orderedLimitedStatsByTag(sessionStats.climbs_by_tag.slice(), 6, 'fall_rate'), 
-                                    'fall Rate', 
-                                    'fall Rate', 
-                                    'fall_rate'
+                                    orderedLimitedStatsByTag(
+                                        sessionStats.climbs_by_tag.slice(), 
+                                        tagOrders.fall_rate,
+                                        tagNumbers.fall_rate, 
+                                        'fall_rate'
+                                    ), 
+                                    'Fall Rate', 
+                                    'Fall Rate', 
+                                    'fall_rate',
                                 )}
-                                {/* {renderClimbsByTagChart(sessionStats.x_lowest_percent_by_tag, '% Progress Toward Send', 'Lowest %', 'average_percent_complete')} */}
                             </div>
                         </div>
                     </section>

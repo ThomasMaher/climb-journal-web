@@ -333,6 +333,24 @@
   flex-direction: column;
 }
 
+.session-stats__chart-control {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: var(--space-sm);
+  color: var(--text);
+  font-size: 0.85rem;
+}
+
+.session-stats__chart-control select {
+  min-width: 4rem;
+  padding: 0.25rem 0.5rem;
+  border: 1px solid var(--border);
+  border-radius: var(--radius-sm);
+  background: var(--surface);
+  color: var(--text-heading);
+}
+
 .session-stats__chart-plot {
   flex: 1;
   min-height: 0;

@@ -1,10 +1,14 @@
 import { fetchApi } from './utils';
 import type { UserData, UserPayload, UserStats } from '../models/user_models';
+import type { SendData } from '../pages/dashboard/climbsByDatePlot';
 
-type UserStatsResponse = {overall: UserStats, past_month: UserStats}
+type UserStatsResponse = {overall: UserStats, past_month: UserStats, climbs_by_date: SendData[]}
 
 export async function getUserHomeStats() {
-    return fetchApi<UserStatsResponse>(`/home_stats`);
+    console.log('ASDFASDFASDFASDFASDF')
+    const response = fetchApi<UserStatsResponse>(`/home_stats`, {body: JSON.stringify({stats: {}}) });
+    console.log(response)
+    return response
 }
 
 export async function getUserStatus() {

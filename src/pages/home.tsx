@@ -1,7 +1,7 @@
 import { useState } from 'react';
 import { Link, useLocation } from 'react-router-dom';
 import Sessions from './sessions/sessions.tsx';
-import HomeStats from './homeStats.tsx';
+import HomeStats from './dashboard/homeStats.tsx';
 
 const STATS = 'STATS';
 export const SESSIONS = 'SESSIONS';

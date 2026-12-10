@@ -1,7 +1,10 @@
 import { useState, useEffect } from 'react';
-import { getUserHomeStats } from '../api/user';
+import { getUserHomeStats } from '../../api/user';
+import ClimbsByDatePlot from './climbsByDatePlot';
 import { BarChart, XAxis, YAxis, Bar, ResponsiveContainer, Tooltip } from 'recharts';
-import type { UserStats } from '../models/user_models';
+import type { SendData } from './climbsByDatePlot';
+
+import type { UserStats } from '../../models/user_models';
 
 function HomeStats() {
     const [loading, setLoading] = useState<boolean>(true);
@@ -19,7 +22,8 @@ function HomeStats() {
         most_frequented_gym: '',
         sends_by_grade: [],
     });
-
+    const [ climbsByDate, setClimbsByDate ] = useState<SendData[]>([]);
+    
     useEffect(() => {
         async function loadStats() {
             const response = await getUserHomeStats();
@@ -29,6 +33,7 @@ function HomeStats() {
             } else {
                 setOverallStats(response.data?.overall)
                 setPastMonthStats(response.data?.past_month)
+                setClimbsByDate(response.data?.climbs_by_date ?? [])
             }
             setLoading(false);
         }
@@ -120,13 +125,27 @@ function HomeStats() {
             {loading ? (
                 <p>Loading sessions…</p>
             ) : (
-                <div className="home-stats">
-                    {renderStats('Overall', overallStats)}
-                    {renderStats('Past 30 days', pastMonthStats)}
-                </div>
+                <>
+                    <ClimbsByDatePlot data={climbsByDate} />
+                    <div className="home-stats">
+                        {renderStats('Overall', overallStats)}
+                        {renderStats('Past 30 days', pastMonthStats)}
+                    </div>
+                </>
             )}
         </>
     )
 }
 
 export default HomeStats;
+
+// Plots:
+
+// Two line plots
+// 1 has X-axis as vgrades
+// 1 has X-axis as dates
+
+// One Line Plot
+// X-axis shows dates (user can manipulate the range)
+// Y-axis is manipulatable by user (sends, send rate, fall rate, attempts, etc.)
+// Each lines is a vgrade - user can manipulate number of lines displayed.
